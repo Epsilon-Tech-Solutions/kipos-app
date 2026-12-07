@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Kipos POS</string>
+    <string name="sync_channel_name">Kipos eTIMS Sync</string>
+    <string name="sync_channel_description">Background synchronization for KRA eTIMS receipts and M-Pesa payments</string>
+</resources>
