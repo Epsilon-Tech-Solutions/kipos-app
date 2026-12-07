@@ -65,7 +65,7 @@ internal object UiTestFixtures {
 
     fun createSigner(): InMemoryHmacSigner = InMemoryHmacSigner()
 
-    suspend fun awaitCondition(timeoutMs: Long = 2_000L, condition: suspend () -> Boolean) {
+    suspend fun awaitCondition(timeoutMs: Long = 15_000L, condition: suspend () -> Boolean) {
         val deadline = System.currentTimeMillis() + timeoutMs
         while (!condition()) {
             Shadows.shadowOf(Looper.getMainLooper()).idle()

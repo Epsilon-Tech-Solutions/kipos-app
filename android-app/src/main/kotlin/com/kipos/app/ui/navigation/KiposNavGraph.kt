@@ -44,6 +44,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.kipos.app.AppContainer
+import com.kipos.app.BuildConfig
+import com.kipos.app.data.DevSampleDataSeeder
 import com.kipos.app.data.entity.UserEntity
 import com.kipos.app.sync.SyncScheduler
 import com.kipos.app.ui.auth.BootstrapScreen
@@ -177,6 +179,14 @@ fun KiposAppRoot(
                     BootstrapViewModel(
                         bootstrapRepository = container.bootstrapRepository,
                         backendSettingsStore = container.backendSettingsStore,
+                        devSampleDataSeeder = if (BuildConfig.DEBUG) {
+                            DevSampleDataSeeder(
+                                catalogRepository = container.catalogRepository,
+                                inventoryRepository = container.inventoryRepository,
+                            )
+                        } else {
+                            null
+                        },
                     )
                 },
             )

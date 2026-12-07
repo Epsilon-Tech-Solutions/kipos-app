@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.kipos.app.BackendSettings
 import com.kipos.app.BackendSettingsStore
 import com.kipos.app.BuildConfig
+import com.kipos.app.data.DevSampleDataSeeder
 import com.kipos.app.data.repository.BootstrapParams
 import com.kipos.app.data.repository.BootstrapRepository
 import com.kipos.app.security.CertificatePinningConfig
@@ -45,6 +46,7 @@ data class BootstrapUiState(
 class BootstrapViewModel(
     private val bootstrapRepository: BootstrapRepository,
     private val backendSettingsStore: BackendSettingsStore,
+    private val devSampleDataSeeder: DevSampleDataSeeder? = null,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : ViewModel() {
 
@@ -127,7 +129,7 @@ class BootstrapViewModel(
                         baseUrl = state.backendBaseUrl.trim(),
                         deviceToken = state.deviceToken.trim(),
                     )
-                    bootstrapRepository.bootstrap(
+                    val result = bootstrapRepository.bootstrap(
                         BootstrapParams(
                             merchantId = state.merchantId.trim(),
                             branchId = state.branchId.trim(),
@@ -143,6 +145,9 @@ class BootstrapViewModel(
                             taxRoundingMode = state.taxRoundingMode,
                         ),
                     )
+                    if (BuildConfig.DEBUG) {
+                        devSampleDataSeeder?.seedIfEmpty(result.ownerUser.userId)
+                    }
                 }
                 _uiState.update { it.copy(isSubmitting = false, isCompleted = true) }
                 onSuccess()

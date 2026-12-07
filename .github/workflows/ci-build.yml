@@ -1,0 +1,49 @@
+name: KiPOS CI Build & Test
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Ensure gradlew is executable
+        run: chmod +x gradlew
+
+      - name: Validate SQLite reference schema
+        run: sqlite3 :memory: < schema/schema.sql
+
+      - name: Compile, test, lint, and package APK & backend
+        run: ./gradlew check :android-app:assembleDebug :backend:distZip --no-daemon --console=plain
+
+      - name: Upload Android Debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: kipos-android-debug-apk
+          path: android-app/build/outputs/apk/debug/android-app-debug.apk
+          if-no-files-found: error
+
+      - name: Upload Ktor Backend Distribution
+        uses: actions/upload-artifact@v4
+        with:
+          name: kipos-backend-dist
+          path: backend/build/distributions/backend*.zip
+          if-no-files-found: error
